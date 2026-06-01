@@ -1,0 +1,6 @@
+﻿baseline: no conversions yet
+date: 2026-06-01
+notes: baseline created for conversion tracking
+lovable-first-clone: c5be88b - Fixed linter + built app
+lovable-repo-path: ../simple-notes
+

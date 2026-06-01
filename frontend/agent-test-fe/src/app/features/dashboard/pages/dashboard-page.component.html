@@ -1,0 +1,99 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <h1>Dashboard</h1>
+      <p class="subtitle">Welcome back! Here's your latest data.</p>
+    </div>
+    <button class="btn btn-primary" (click)="onRefresh()">
+      <span>Refresh</span>
+    </button>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading$ | async" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="error-state">
+    <div class="alert alert-danger"><strong>Error:</strong> {{ error }}</div>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="dashboardData$ | async as data" class="dashboard-content">
+    <!-- Response Status Info -->
+    <div [ngClass]="data.success ? 'alert-success' : 'alert-warning'" class="response-alert">
+      <div class="alert-content">
+        <span class="badge" [ngClass]="data.statusCode === 200 ? 'badge-success' : 'badge-info'">
+          {{ data.statusCode }}
+        </span>
+        <strong>{{ data.message }}</strong>
+        <small class="timestamp">{{ data.timestamp | date: 'medium' }}</small>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <section class="filters-section">
+      <form [formGroup]="filterForm" class="filter-form">
+        <div class="form-group">
+          <label for="dateRange">Date Range</label>
+          <input
+            id="dateRange"
+            type="date"
+            formControlName="dateRange"
+            class="form-control"
+            (change)="onFilterChange()"
+          />
+        </div>
+        <div class="form-group">
+          <label for="metric">Metric</label>
+          <select
+            id="metric"
+            formControlName="metric"
+            class="form-control"
+            (change)="onFilterChange()"
+          >
+            <option value="all">All Metrics</option>
+            <option value="users">Users</option>
+            <option value="revenue">Revenue</option>
+            <option value="conversion">Conversion Rate</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <!-- Metrics Cards -->
+    <section class="metrics-section">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Products</div>
+          <div class="metric-value">{{ data.metrics.totalProducts }}</div>
+          <div class="metric-subtitle">Products in catalog</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Active Products</div>
+          <div class="metric-value">{{ data.metrics.activeProducts }}</div>
+          <div class="metric-subtitle">Currently active</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Total Revenue</div>
+          <div class="metric-value">${{ data.metrics.totalRevenue | number: '1.2-2' }}</div>
+          <div class="metric-subtitle">This month</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Average Price</div>
+          <div class="metric-value">${{ data.metrics.averagePrice | number: '1.2-2' }}</div>
+          <div class="metric-subtitle">Average product price</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Last Updated -->
+    <div class="last-updated">Last updated: {{ data.lastUpdated | date: 'short' }}</div>
+  </div>
+</div>
